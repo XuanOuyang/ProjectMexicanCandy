@@ -1,6 +1,5 @@
 using UnityEngine;
 using UnityEngine.AI;
-using System.Collections.Generic;
 
 public class EnemyAI : MonoBehaviour
 {
@@ -9,17 +8,24 @@ public class EnemyAI : MonoBehaviour
 
     [Header("Attack Settings")]
     public float attackRange = 1.5f;
+    public float maxAttackHeight = 2f;      // Allowed height difference between pivots
+    [Range(0.1f, 1f)]
+    public float stopAtRangeFraction = 0.8f; // Stop slightly inside attack range
     public int damage = 1;
     public float attackCooldown = 1f;
     public float targetUpdateRate = 0.2f;
 
     private NavMeshAgent agent;
+    private Transform currentTarget;
     private float lastAttackTime;
     private float nextTargetUpdateTime;
 
     void Start()
     {
         agent = GetComponent<NavMeshAgent>();
+
+        // Keeps the enemy from walking into the middle of the player
+        if (agent != null) agent.stoppingDistance = attackRange * stopAtRangeFraction;
     }
 
     void Update()
@@ -27,30 +33,30 @@ public class EnemyAI : MonoBehaviour
         // Don't run AI destination calls if agent isn't active or on the NavMesh yet
         if (agent == null || !agent.enabled || !agent.isOnNavMesh) return;
 
-        Transform currentTarget = GetClosestValidPlayer();
-
         if (Time.time >= nextTargetUpdateTime)
         {
             nextTargetUpdateTime = Time.time + targetUpdateRate;
+            currentTarget = GetClosestValidPlayer();
 
             if (currentTarget != null)
-            {
                 agent.SetDestination(currentTarget.position);
-            }
             else
-            {
                 agent.ResetPath();
-            }
         }
 
-        if (currentTarget != null)
+        if (IsValidTarget(currentTarget) && IsInAttackRange(currentTarget))
         {
-            float distance = Vector3.Distance(transform.position, currentTarget.position);
-            if (distance <= attackRange)
-            {
-                TryAttack(currentTarget);
-            }
+            TryAttack(currentTarget);
         }
+    }
+
+    bool IsInAttackRange(Transform target)
+    {
+        Vector3 offset = target.position - transform.position;
+        if (Mathf.Abs(offset.y) > maxAttackHeight) return false;
+
+        offset.y = 0f; // Measure range along the ground
+        return offset.magnitude <= attackRange;
     }
 
     Transform GetClosestValidPlayer()
@@ -58,22 +64,18 @@ public class EnemyAI : MonoBehaviour
         Transform closest = null;
         float closestDistance = Mathf.Infinity;
 
-        foreach (string tag in playerTags)
+        foreach (string playerTag in playerTags)
         {
-            GameObject[] players = GameObject.FindGameObjectsWithTag(tag);
-
-            foreach (GameObject playerObj in players)
+            foreach (GameObject playerObj in GameObject.FindGameObjectsWithTag(playerTag))
             {
                 Transform playerTransform = playerObj.transform;
+                if (!IsValidTarget(playerTransform)) continue;
 
-                if (IsValidTarget(playerTransform))
+                float distance = Vector3.Distance(transform.position, playerTransform.position);
+                if (distance < closestDistance)
                 {
-                    float distance = Vector3.Distance(transform.position, playerTransform.position);
-                    if (distance < closestDistance)
-                    {
-                        closestDistance = distance;
-                        closest = playerTransform;
-                    }
+                    closestDistance = distance;
+                    closest = playerTransform;
                 }
             }
         }
@@ -93,15 +95,9 @@ public class EnemyAI : MonoBehaviour
 
     void TryAttack(Transform target)
     {
-        if (Time.time - lastAttackTime < attackCooldown)
-            return;
+        if (Time.time - lastAttackTime < attackCooldown) return;
 
         lastAttackTime = Time.time;
-
-        PlayerHealth health = target.GetComponent<PlayerHealth>();
-        if (health != null)
-        {
-            health.TakeDamage(damage);
-        }
+        target.GetComponent<PlayerHealth>().TakeDamage(damage);
     }
 }
