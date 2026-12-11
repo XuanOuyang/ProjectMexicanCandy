@@ -20,9 +20,12 @@ public class EnemyAI : MonoBehaviour
     private float lastAttackTime;
     private float nextTargetUpdateTime;
 
+    private Pinyata pinyata;
+
     void Start()
     {
         agent = GetComponent<NavMeshAgent>();
+        pinyata = GetComponent<Pinyata>();
 
         // Keeps the enemy from walking into the middle of the player
         if (agent != null) agent.stoppingDistance = attackRange * stopAtRangeFraction;
@@ -98,6 +101,7 @@ public class EnemyAI : MonoBehaviour
         if (Time.time - lastAttackTime < attackCooldown) return;
 
         lastAttackTime = Time.time;
+        if (pinyata != null) pinyata.PlayScalePunch();
         target.GetComponent<PlayerHealth>().TakeDamage(damage);
     }
 }
