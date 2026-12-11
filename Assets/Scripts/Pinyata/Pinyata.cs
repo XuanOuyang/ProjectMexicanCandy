@@ -12,6 +12,14 @@ public class Pinyata : MonoBehaviour
     [Header("Visual Feedback")]
     public Color flashColor = Color.red;
     public float flashDuration = 0.15f;
+
+    [Header("Hit Scale Punch")]
+    public float scaleIncrease = 0.5f;
+    public float scaleUpTime = 0.07f;
+    public float scaleDownTime = 0.1f;
+
+    private Vector3 originalScale;
+    private Coroutine scaleRoutine;
     
     private SpriteRenderer enemyRenderer;
     private Color originalColor;
@@ -75,6 +83,12 @@ public class Pinyata : MonoBehaviour
         
         animator = GetComponent<Animator>();
         lastPosition = transform.position;
+
+        if (visualModel != null)
+        {
+            initialVisualLocalPos = visualModel.localPosition;
+            originalScale = visualModel.localScale;
+        }
     }
 
     void Update()
@@ -205,6 +219,39 @@ public class Pinyata : MonoBehaviour
         yield return new WaitForSeconds(flashDuration);
         enemyRenderer.color = originalColor;
         isFlashing = false;
+    }
+
+    public void PlayScalePunch()
+    {
+        if (visualModel == null) return;
+
+        if (scaleRoutine != null) StopCoroutine(scaleRoutine);
+        visualModel.localScale = originalScale;
+        scaleRoutine = StartCoroutine(ScalePunchRoutine());
+    }
+
+    private IEnumerator ScalePunchRoutine()
+    {
+        Vector3 bigScale = originalScale * (1f + scaleIncrease);
+
+        float t = 0f;
+        while (t < scaleUpTime)
+        {
+            t += Time.deltaTime;
+            visualModel.localScale = Vector3.Lerp(originalScale, bigScale, t / scaleUpTime);
+            yield return null;
+        }
+
+        t = 0f;
+        while (t < scaleDownTime)
+        {
+            t += Time.deltaTime;
+            visualModel.localScale = Vector3.Lerp(bigScale, originalScale, t / scaleDownTime);
+            yield return null;
+        }
+
+        visualModel.localScale = originalScale;
+        scaleRoutine = null;
     }
 
     void Die()
