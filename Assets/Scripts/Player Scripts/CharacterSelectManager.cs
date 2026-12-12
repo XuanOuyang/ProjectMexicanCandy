@@ -125,12 +125,20 @@ public class CharacterSelectManager : MonoBehaviour
 
     private void CheckBothPlayersLocked()
     {
-        if (player1 == null || player2 == null)
+        if (player1 == null || !player1.isCharacterLocked)
         {
             return;
         }
 
-        if (!player1.isCharacterLocked || !player2.isCharacterLocked)
+        if (GameSession.PlayerCount == 1)
+        {
+            Debug.Log("Single player selected character");
+            Debug.Log($"Player 1: {player1.selectedCharacter}");
+            SceneManager.LoadScene("Grayboxed Game");
+            return;
+        }
+        
+        if (player2 == null || !player2.isCharacterLocked)
         {
             return;
         }

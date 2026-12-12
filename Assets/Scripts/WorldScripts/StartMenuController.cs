@@ -11,6 +11,18 @@ public class StartMenuController : MonoBehaviour
         //SceneManager.LoadScene("UI", LoadSceneMode.Additive);
     }
 
+    public void OnSinglePlayerClick()
+    {
+        GameSession.PlayerCount = 1;
+        SceneManager.LoadScene("PlayerInitialization");
+    }
+
+    public void OnMultiplayerPlayerClick()
+    {
+        GameSession.PlayerCount = 2;
+        SceneManager.LoadScene("PlayerInitialization");
+    }
+
     public void OnQuitClick()
     {
 #if UNITY_EDITOR

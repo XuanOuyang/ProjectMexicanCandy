@@ -24,6 +24,12 @@ public class ReadyUpManager : MonoBehaviour
         LocalPlayer[] existingPlayers = FindObjectsByType<LocalPlayer>();
         foreach (LocalPlayer player in existingPlayers)
         {
+            if (player.playerNumber > GameSession.PlayerCount)
+            {
+                Destroy(player.gameObject);
+                continue;
+            }
+
             PlayerInput playerInput = player.GetComponent<PlayerInput>();
             if (playerInput != null)
             {
@@ -57,7 +63,8 @@ public class ReadyUpManager : MonoBehaviour
 
     private void Update()
     {
-        if (playersReady >= 2 || (playerInputManager != null && playerInputManager.playerCount >= 2))
+        if (playersReady >= GameSession.PlayerCount ||
+            (playerInputManager != null && playerInputManager.playerCount >= GameSession.PlayerCount))
         {
             return;
         }
@@ -104,10 +111,8 @@ public class ReadyUpManager : MonoBehaviour
             return;
         }
 
-        if (playerInputManager.playerCount >= playerInputManager.maxPlayerCount)
+        if (playersReady >= GameSession.PlayerCount || playerInputManager.playerCount >= GameSession.PlayerCount)
         {
-            Debug.LogWarning(
-                $"ReadyUpManager: Cannot join player. Max player count ({playerInputManager.maxPlayerCount}) reached.");
             return;
         }
 
@@ -140,10 +145,10 @@ public class ReadyUpManager : MonoBehaviour
 
     public void OnPlayerJoined(PlayerInput playerInput)
     {
-        if (playerInput == null) return;
-
         // Prevent processing the same PlayerInput instance multiple times
-        if (joinedPlayers.Contains(playerInput))
+        if (playerInput == null || joinedPlayers.Contains(playerInput)) return;
+
+        if (playersReady >= GameSession.PlayerCount)
         {
             return;
         }
