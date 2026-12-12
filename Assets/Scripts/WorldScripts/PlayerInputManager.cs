@@ -13,8 +13,37 @@ public class PlayerInputManager : MonoBehaviour
     [SerializeField] private PlayerMovementInput player2Movement;
     [SerializeField] private CandyShootingInput player2Shooting;
 
+    [Header("Player 2 Objects")] [SerializeField]
+    private GameObject player2Character;
+
+    [SerializeField] private GameObject quBackground;
+    [SerializeField] private GameObject characterHeadRightPlayer;
+    [SerializeField] private GameObject backingRight;
+    [SerializeField] private GameObject birdHealth;
+    [SerializeField] private GameObject birdInventory;
+
     private void Start()
     {
+        bool isMultiplayer = GameSession.PlayerCount == 2;
+
+        if (player2Character != null)
+            player2Character.SetActive(isMultiplayer);
+
+        if (quBackground != null)
+            quBackground.SetActive(isMultiplayer);
+
+        if (characterHeadRightPlayer != null)
+            characterHeadRightPlayer.SetActive(isMultiplayer);
+
+        if (backingRight != null)
+            backingRight.SetActive(isMultiplayer);
+
+        if (birdHealth != null)
+            birdHealth.SetActive(isMultiplayer);
+
+        if (birdInventory != null)
+            birdInventory.SetActive(isMultiplayer);
+
         LocalPlayer[] players = FindObjectsByType<LocalPlayer>();
         foreach (LocalPlayer player in players)
         {

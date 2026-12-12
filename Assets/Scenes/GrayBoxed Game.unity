@@ -966,7 +966,7 @@ VFXRenderer:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 18226176}
-  m_Enabled: 1
+  m_Enabled: 0
   m_CastShadows: 0
   m_ReceiveShadows: 0
   m_DynamicOccludee: 1
@@ -11078,7 +11078,7 @@ Transform:
   m_GameObject: {fileID: 238015014}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 1, z: 0, w: 0}
-  m_LocalPosition: {x: 5.5575, y: 1.64, z: 13.050995}
+  m_LocalPosition: {x: 4.13, y: 1.72, z: 13.07699}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -16435,7 +16435,7 @@ Transform:
   m_GameObject: {fileID: 330585543}
   serializedVersion: 2
   m_LocalRotation: {x: 0.30063936, y: 0, z: 0, w: 0.9537379}
-  m_LocalPosition: {x: 5.5575, y: 8.64, z: 3.0509949}
+  m_LocalPosition: {x: 4.13, y: 8.72, z: 3.0769901}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -41516,7 +41516,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!224 &804022263
 RectTransform:
   m_ObjectHideFlags: 0
@@ -41538,6 +41538,16 @@ RectTransform:
   m_AnchoredPosition: {x: -900, y: 477}
   m_SizeDelta: {x: 100, y: 100}
   m_Pivot: {x: 0.5, y: 0.5}
+--- !u!1 &804503387 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 6799151694468612189, guid: 6911fb30fd7ab7845bdcac4a73452645, type: 3}
+  m_PrefabInstance: {fileID: 2038325008348746597}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1 &804503388 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 6511782398922049600, guid: 6911fb30fd7ab7845bdcac4a73452645, type: 3}
+  m_PrefabInstance: {fileID: 2038325008348746597}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1001 &804905789
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -53189,7 +53199,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!224 &997160337
 RectTransform:
   m_ObjectHideFlags: 0
@@ -75815,7 +75825,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!224 &1355106275
 RectTransform:
   m_ObjectHideFlags: 0
@@ -78446,6 +78456,12 @@ MonoBehaviour:
   player1Shooting: {fileID: 495409133}
   player2Movement: {fileID: 2351218235480733224}
   player2Shooting: {fileID: 1312748213}
+  player2Character: {fileID: 393858927}
+  quBackground: {fileID: 804022262}
+  characterHeadRightPlayer: {fileID: 997160336}
+  backingRight: {fileID: 1355106274}
+  birdHealth: {fileID: 804503388}
+  birdInventory: {fileID: 804503387}
 --- !u!114 &1407360029
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -99817,7 +99833,7 @@ Transform:
   m_GameObject: {fileID: 1826671438}
   serializedVersion: 2
   m_LocalRotation: {x: 0.3006394, y: 0, z: 0, w: 0.9537379}
-  m_LocalPosition: {x: 5.5575, y: 8.64, z: 3.0509949}
+  m_LocalPosition: {x: 4.13, y: 8.72, z: 3.0769901}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -100645,7 +100661,7 @@ VFXRenderer:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1843222410}
-  m_Enabled: 1
+  m_Enabled: 0
   m_CastShadows: 0
   m_ReceiveShadows: 0
   m_DynamicOccludee: 1
@@ -111076,6 +111092,9 @@ MonoBehaviour:
   maxHealth: 3
   flashColor: {r: 1, g: 0, b: 0, a: 1}
   flashDuration: 0.15
+  scaleIncrease: 0.5
+  scaleUpTime: 0.07
+  scaleDownTime: 0.1
   startWithGravity: 0
   gravityDelayTimer: 5
   visualModel: {fileID: 1705350088}
@@ -116651,6 +116670,14 @@ PrefabInstance:
       propertyPath: m_AnchoredPosition.x
       value: 80
       objectReference: {fileID: 0}
+    - target: {fileID: 6511782398922049600, guid: 6911fb30fd7ab7845bdcac4a73452645, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6799151694468612189, guid: 6911fb30fd7ab7845bdcac4a73452645, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 7194666891314053170, guid: 6911fb30fd7ab7845bdcac4a73452645, type: 3}
       propertyPath: m_SizeDelta.x
       value: 150
@@ -116890,6 +116917,10 @@ PrefabInstance:
     - target: {fileID: 144200886945120143, guid: 526754d8a060aa04ea28ce46f3e77513, type: 3}
       propertyPath: m_Layer
       value: 3
+      objectReference: {fileID: 0}
+    - target: {fileID: 144200886945120143, guid: 526754d8a060aa04ea28ce46f3e77513, type: 3}
+      propertyPath: m_IsActive
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 144200886945120143, guid: 526754d8a060aa04ea28ce46f3e77513, type: 3}
       propertyPath: m_TagString
