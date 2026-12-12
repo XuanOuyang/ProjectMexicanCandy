@@ -14,7 +14,7 @@ public class ReadyUpManager : MonoBehaviour
 
     private bool wasdClaimed = false;
     private bool arrowsClaimed = false;
-    private bool gamepadClaimed = false;
+    private readonly HashSet<Gamepad> claimedGamepads = new HashSet<Gamepad>();
 
     // Track joined PlayerInput instances to prevent duplicate processing
     private readonly HashSet<PlayerInput> joinedPlayers = new HashSet<PlayerInput>();
@@ -24,12 +24,27 @@ public class ReadyUpManager : MonoBehaviour
         LocalPlayer[] existingPlayers = FindObjectsByType<LocalPlayer>();
         foreach (LocalPlayer player in existingPlayers)
         {
+            if (player.playerNumber > GameSession.PlayerCount)
+            {
+                Destroy(player.gameObject);
+                continue;
+            }
+
             PlayerInput playerInput = player.GetComponent<PlayerInput>();
             if (playerInput != null)
             {
                 playerInput.SwitchCurrentActionMap("CharacterSelect");
                 playerInput.ActivateInput();
             }
+
+            string existingScheme = player.controlScheme;
+
+            if (string.IsNullOrEmpty(existingScheme) && playerInput == null)
+            {
+                existingScheme = playerInput.currentControlScheme;
+            }
+
+            ClaimControlScheme(existingScheme, playerInput != null ? playerInput.devices[0] : null);
 
             if (player.playerNumber == 1)
             {
@@ -57,7 +72,8 @@ public class ReadyUpManager : MonoBehaviour
 
     private void Update()
     {
-        if (playersReady >= 2 || (playerInputManager != null && playerInputManager.playerCount >= 2))
+        if (playersReady >= GameSession.PlayerCount ||
+            (playerInputManager != null && playerInputManager.playerCount >= GameSession.PlayerCount))
         {
             return;
         }
@@ -82,16 +98,12 @@ public class ReadyUpManager : MonoBehaviour
             }
         }
 
-        if (!gamepadClaimed)
+        foreach (Gamepad gamepad in Gamepad.all)
         {
-            foreach (Gamepad gamepad in Gamepad.all)
+            if (!claimedGamepads.Contains(gamepad) && gamepad.buttonSouth.wasPressedThisFrame)
             {
-                if (gamepad.buttonSouth.wasPressedThisFrame)
-                {
-                    gamepadClaimed = true;
-                    JoinPlayer("Gamepad", gamepad);
-                    return;
-                }
+                JoinPlayer("Gamepad", gamepad);
+                return;
             }
         }
     }
@@ -104,10 +116,8 @@ public class ReadyUpManager : MonoBehaviour
             return;
         }
 
-        if (playerInputManager.playerCount >= playerInputManager.maxPlayerCount)
+        if (playersReady >= GameSession.PlayerCount || playerInputManager.playerCount >= GameSession.PlayerCount)
         {
-            Debug.LogWarning(
-                $"ReadyUpManager: Cannot join player. Max player count ({playerInputManager.maxPlayerCount}) reached.");
             return;
         }
 
@@ -133,6 +143,7 @@ public class ReadyUpManager : MonoBehaviour
 
         localPlayer.controlScheme = controlScheme;
         localPlayer.inputDevice = device;
+        ClaimControlScheme(controlScheme, device);
         Debug.Log($"Player {playersReady + 1} joined using {controlScheme}");
 
         OnPlayerJoined(playerInput);
@@ -140,10 +151,10 @@ public class ReadyUpManager : MonoBehaviour
 
     public void OnPlayerJoined(PlayerInput playerInput)
     {
-        if (playerInput == null) return;
-
         // Prevent processing the same PlayerInput instance multiple times
-        if (joinedPlayers.Contains(playerInput))
+        if (playerInput == null || joinedPlayers.Contains(playerInput)) return;
+
+        if (playersReady >= GameSession.PlayerCount)
         {
             return;
         }
@@ -167,5 +178,25 @@ public class ReadyUpManager : MonoBehaviour
         }
 
         Debug.Log($"Player {playerNumber} joined and is ready");
+    }
+
+    private void ClaimControlScheme(string controlScheme, InputDevice device)
+    {
+        switch (controlScheme)
+        {
+            case "WASD":
+                wasdClaimed = true;
+                break;
+            case "Arrows":
+                arrowsClaimed = true;
+                break;
+            case "Gamepad":
+                if (device is Gamepad gamepad)
+                {
+                    claimedGamepads.Add(gamepad);
+                }
+
+                break;
+        }
     }
 }
